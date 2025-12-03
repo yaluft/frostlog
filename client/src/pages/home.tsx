@@ -2,73 +2,78 @@ import { useState } from "react";
 import { format } from "date-fns";
 import { useLogStore } from "@/lib/store";
 import { LogCard } from "@/components/log-card";
-import { TeamAlerts } from "@/components/team-alerts";
-import { Button } from "@/components/ui/button";
-import { useShiftAlert } from "@/hooks/use-shift-alert";
-import bbsLogo from "@assets/generated_images/pixel_art_banner_text_frostlog_bbs_in_green_on_black.png";
+import { Separator } from "@/components/ui/separator";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { CloudSnow, Thermometer, Wind, MapPin, History, CalendarDays } from "lucide-react";
+import logoImage from "@assets/generated_images/minimalist_snow_shovel_and_salt_shaker_icon_in_slate_blue_and_orange.png";
 
 export default function Home() {
-  const { entries, addEntry, getEntryForSlot, getExtraEntries } = useLogStore();
+  const { entries, addEntry, getEntryForSlot } = useLogStore();
   const [currentDate] = useState(new Date());
-  const [showExtraForm, setShowExtraForm] = useState(false);
-  
-  // Hooks
-  useShiftAlert();
-  
   const formattedDate = format(currentDate, "yyyy-MM-dd");
-  const displayDate = format(currentDate, "yyyy.MM.dd");
+  const displayDate = format(currentDate, "EEEE, MMMM do");
 
   const timeSlots = ["06:00 AM", "12:00 PM", "04:00 PM"] as const;
-  const extraEntries = getExtraEntries(formattedDate);
 
   return (
-    <div className="min-h-screen pb-20 font-mono p-2 sm:p-6 max-w-2xl mx-auto">
-      {/* BBS Header */}
-      <header className="mb-8 text-center border-b-4 border-double border-primary pb-4">
-        <div className="w-full max-w-sm mx-auto mb-4 border-2 border-primary p-1">
-           <img src={bbsLogo} alt="FROSTLOG BBS" className="w-full image-pixelated grayscale contrast-150" style={{filter: 'sepia(100%) hue-rotate(50deg) saturate(500%)'}} />
-        </div>
-        <div className="flex justify-between items-end px-2">
-           <div className="text-left">
-              <div className="text-xs text-primary/70">SYSTEM: ONLINE</div>
-              <div className="text-xs text-primary/70">SITE: ALPHA_01</div>
-           </div>
-           <div className="text-right">
-              <div className="text-xl font-bold text-accent animate-pulse">{format(currentDate, "HH:mm:ss")}</div>
-              <div className="text-sm text-primary">{displayDate}</div>
-           </div>
+    <div className="min-h-screen pb-20">
+      {/* Header */}
+      <header className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-10 border-b border-border/40">
+        <div className="container max-w-md mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden border border-border">
+              <img src={logoImage} alt="FrostLog" className="w-8 h-8 object-contain" />
+            </div>
+            <div>
+              <h1 className="text-xl font-display font-bold text-primary leading-none">FrostLog</h1>
+              <p className="text-xs text-muted-foreground font-medium tracking-wider uppercase">Maintenance Tracker</p>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-xs font-mono text-muted-foreground">{format(currentDate, "HH:mm")}</div>
+            <div className="flex items-center text-xs text-accent font-bold">
+              <MapPin className="w-3 h-3 mr-1" /> Site A
+            </div>
+          </div>
         </div>
       </header>
 
-      <main className="space-y-8">
-        {/* Weather Banner */}
-        <section className="border-2 border-primary p-2 relative overflow-hidden">
-          <div className="absolute inset-0 bg-primary/10 z-0"></div>
-          <div className="relative z-10 flex justify-between items-center">
-             <div className="text-sm">
-                <div>&gt; TEMP: -04 C</div>
-                <div>&gt; COND: LGT_SNOW</div>
-                <div>&gt; WIND: 15 KPH</div>
-             </div>
-             <div className="text-4xl font-display text-primary animate-pulse pr-4">
-                ❄
-             </div>
+      <main className="container max-w-md mx-auto px-4 py-6 space-y-6">
+        {/* Weather Widget (Mock) */}
+        <section className="bg-gradient-to-br from-primary to-slate-800 rounded-xl p-5 text-white shadow-lg relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-4 opacity-10">
+            <CloudSnow className="w-32 h-32" />
+          </div>
+          <div className="relative z-10">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-display">{displayDate}</h2>
+            </div>
+            <div className="flex items-center gap-6">
+              <div className="text-4xl font-bold font-mono">-4°C</div>
+              <div className="space-y-1">
+                <div className="flex items-center text-sm opacity-90">
+                  <CloudSnow className="w-4 h-4 mr-2" /> Light Snow
+                </div>
+                <div className="flex items-center text-sm opacity-90">
+                  <Wind className="w-4 h-4 mr-2" /> 15 km/h NW
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        <TeamAlerts />
+        <div className="flex items-center justify-between px-1">
+          <h2 className="font-display font-semibold text-lg text-foreground flex items-center gap-2">
+            <CalendarDays className="w-5 h-5 text-muted-foreground" />
+            Today's Shifts
+          </h2>
+          <span className="text-xs bg-slate-200 dark:bg-slate-800 px-2 py-1 rounded text-muted-foreground font-mono">
+            {entries.filter(e => e.date === formattedDate).length}/{timeSlots.length}
+          </span>
+        </div>
 
-        {/* Scheduled Shifts */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-primary pb-1 mb-4">
-            <h2 className="font-display text-lg text-primary tracking-widest">
-              &gt; SCHEDULED_TASKS
-            </h2>
-            <span className="text-xs bg-primary text-black px-2 py-0.5">
-              {entries.filter(e => e.date === formattedDate && !e.isExtra).length}/{timeSlots.length}
-            </span>
-          </div>
-
+        {/* Log Cards */}
+        <section className="space-y-4">
           {timeSlots.map((slot) => (
             <LogCard 
               key={slot}
@@ -78,75 +83,44 @@ export default function Home() {
               onSave={addEntry}
             />
           ))}
-        </div>
+        </section>
 
-        {/* Extra Shifts */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-primary pb-1 mb-4 pt-8">
-            <h2 className="font-display text-lg text-primary tracking-widest">
-              &gt; UNSCHEDULED_OPS
-            </h2>
-          </div>
+        <Separator className="my-8" />
 
-          {extraEntries.map((entry) => (
-            <LogCard 
-              key={entry.id}
-              timeSlot={entry.timeSlot}
-              date={formattedDate}
-              existingEntry={entry}
-              onSave={addEntry}
-              isExtra={true}
-            />
-          ))}
-
-          {!showExtraForm ? (
-            <Button 
-              variant="outline" 
-              className="w-full border-2 border-dashed border-primary text-primary hover:bg-primary hover:text-black rounded-none py-6 uppercase tracking-widest"
-              onClick={() => setShowExtraForm(true)}
-            >
-              [ + INITIATE_EXTRA_LOG ]
-            </Button>
-          ) : (
-            <div className="border-t-2 border-primary pt-4">
-              <div className="mb-2 flex justify-between items-center">
-                 <span className="text-xs text-accent uppercase blinking">&gt; NEW_ENTRY_BUFFER</span>
-                 <button onClick={() => setShowExtraForm(false)} className="text-xs hover:bg-primary hover:text-black px-2">[ ESC ]</button>
-              </div>
-              <LogCard 
-                timeSlot="EXTRA"
-                date={formattedDate}
-                onSave={(data) => {
-                  addEntry(data);
-                  setShowExtraForm(false);
-                }}
-                isExtra={true}
-              />
-            </div>
-          )}
-        </div>
-
-        {/* Footer Log Stream */}
-        <section className="border-t-4 border-double border-primary mt-12 pt-4">
-          <div className="mb-4 text-primary/70 text-xs uppercase">
-            &gt; SYSTEM_LOG_STREAM // LAST_10_ENTRIES
+        {/* Recent History Preview */}
+        <section>
+          <div className="flex items-center gap-2 mb-4 text-muted-foreground">
+            <History className="w-5 h-5" />
+            <h3 className="font-display font-semibold">Recent Activity</h3>
           </div>
           
-          <div className="font-mono text-xs space-y-1 bg-black p-2 border border-primary/30 h-40 overflow-y-auto custom-scrollbar">
+          <ScrollArea className="h-[200px] rounded-lg border bg-white dark:bg-slate-900 p-4">
             {entries.length === 0 ? (
-              <div className="text-primary/50 italic">buffer_empty...</div>
+              <div className="text-center py-8 text-muted-foreground text-sm">
+                No logs recorded yet.
+              </div>
             ) : (
-              entries.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 10).map((entry) => (
-                <div key={entry.id} className="flex gap-2 border-b border-primary/10 pb-1">
-                  <span className="text-accent shrink-0">[{entry.timestamp ? format(entry.timestamp, "HH:mm") : "00:00"}]</span>
-                  <span className="text-primary shrink-0 w-20">{entry.workerName.substring(0,8)}</span>
-                  <span className="text-white/80 truncate">
-                    {entry.timeSlot} :: {entry.shoveled ? "SHVL" : ""} {entry.salted ? "SALT" : ""}
-                  </span>
-                </div>
-              ))
+              <div className="space-y-4">
+                {entries.slice(0, 5).map((entry) => (
+                  <div key={entry.id} className="flex items-start justify-between text-sm border-b border-border/50 last:border-0 pb-3 last:pb-0">
+                    <div>
+                      <div className="font-medium text-foreground">
+                        {format(new Date(entry.date), "MMM d")} • {entry.timeSlot}
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1">
+                        {entry.shoveled && <span className="mr-2 text-primary">✓ Shoveled</span>}
+                        {entry.salted && <span className="text-primary">✓ Salted</span>}
+                        {!entry.shoveled && !entry.salted && <span className="text-muted-foreground italic">No action taken</span>}
+                      </div>
+                    </div>
+                    <div className="text-xs text-muted-foreground font-mono">
+                      {entry.timestamp ? format(entry.timestamp, "HH:mm") : ""}
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
-          </div>
+          </ScrollArea>
         </section>
       </main>
     </div>

@@ -1,173 +1,153 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Check, Snowflake, Droplets, Clock, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
 
 interface LogCardProps {
-  timeSlot: string;
+  timeSlot: "06:00 AM" | "12:00 PM" | "04:00 PM";
   date: string;
   existingEntry?: any;
   onSave: (data: any) => void;
-  isExtra?: boolean;
 }
 
-export function LogCard({ timeSlot, date, existingEntry, onSave, isExtra = false }: LogCardProps) {
+export function LogCard({ timeSlot, date, existingEntry, onSave }: LogCardProps) {
   const [shoveled, setShoveled] = useState(existingEntry?.shoveled || false);
   const [salted, setSalted] = useState(existingEntry?.salted || false);
-  const [workerName, setWorkerName] = useState(existingEntry?.workerName || "");
   const [notes, setNotes] = useState(existingEntry?.notes || "");
-  const [customTime, setCustomTime] = useState(isExtra ? format(new Date(), "hh:mm a") : "");
-  const [isExpanded, setIsExpanded] = useState(!existingEntry || isExtra);
+  const [isExpanded, setIsExpanded] = useState(!existingEntry);
 
   const isComplete = !!existingEntry;
 
   const handleSave = () => {
-    if (!workerName.trim()) {
-      alert("ERR: WORKER_NAME_REQUIRED");
-      return;
-    }
-
     onSave({
-      timeSlot: isExtra ? customTime || timeSlot : timeSlot,
+      timeSlot,
       date,
       shoveled,
       salted,
-      workerName,
       notes,
-      completed: true,
-      isExtra
+      completed: true
     });
-    
-    if (!isExtra) {
-      setIsExpanded(false);
-    } else {
-      setShoveled(false);
-      setSalted(false);
-      setWorkerName("");
-      setNotes("");
-      setIsExpanded(false); 
-    }
+    setIsExpanded(false);
   };
 
   return (
-    <div className={cn(
-      "mb-6 border-2 border-primary font-mono relative transition-all",
-      isComplete ? "opacity-75 hover:opacity-100" : "animate-pulse-border"
-    )}>
-      {/* ASCII-style Header */}
-      <div className={cn(
-        "px-4 py-2 border-b-2 border-primary flex justify-between items-center",
-        isComplete ? "bg-secondary text-secondary-foreground" : "bg-primary text-primary-foreground"
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <Card className={cn(
+        "overflow-hidden border-l-4 transition-all duration-300",
+        isComplete 
+          ? "border-l-green-500 bg-white/50 dark:bg-slate-900/50" 
+          : "border-l-accent shadow-lg bg-white dark:bg-slate-900"
       )}>
-        <div className="font-bold uppercase tracking-widest">
-          [{isExtra ? (isComplete ? existingEntry.timeSlot : "EXTRA") : timeSlot}]
-        </div>
-        <div className="text-xs">
-          {isComplete ? "[LOGGED]" : "[PENDING]"}
-        </div>
-      </div>
-
-      <div className="p-4 bg-background">
-        {isComplete && !isExpanded ? (
-          <div className="space-y-2 text-sm">
-            <div className="grid grid-cols-2 gap-4">
-              <div><span className="text-muted-foreground">OP:</span> {workerName}</div>
-              <div><span className="text-muted-foreground">STS:</span> {shoveled && salted ? "FULL_SVC" : shoveled ? "SHVL_ONLY" : salted ? "SALT_ONLY" : "NO_OP"}</div>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Clock className={cn("w-5 h-5", isComplete ? "text-green-600" : "text-accent")} />
+              <CardTitle className="text-xl font-display tracking-wide">
+                {timeSlot}
+              </CardTitle>
             </div>
-            <div className="border-t border-dashed border-primary/50 my-2 pt-2">
-               <div className="flex gap-4">
-                  <span>[ {shoveled ? "X" : " "} ] SHOVEL</span>
-                  <span>[ {salted ? "X" : " "} ] SALT</span>
-               </div>
-            </div>
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="w-full mt-2 border-primary text-primary hover:bg-primary hover:text-black rounded-none h-8 text-xs uppercase"
-              onClick={() => setIsExpanded(true)}
-            >
-              &gt; EDIT_ENTRY_
-            </Button>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {isExtra && (
-              <div className="space-y-1">
-                <Label htmlFor="custom-time" className="uppercase text-xs">Time_Stamp</Label>
-                <Input
-                  id="custom-time"
-                  type="time"
-                  value={customTime}
-                  onChange={(e) => setCustomTime(e.target.value)}
-                  className="bg-black border-primary text-primary rounded-none focus:ring-0 focus:border-accent"
-                />
-              </div>
+            {isComplete ? (
+              <span className="flex items-center text-xs font-medium text-green-600 bg-green-100 dark:bg-green-900/30 px-2 py-1 rounded-full">
+                <Check className="w-3 h-3 mr-1" /> Logged
+              </span>
+            ) : (
+              <span className="flex items-center text-xs font-medium text-accent bg-orange-50 dark:bg-orange-900/20 px-2 py-1 rounded-full animate-pulse">
+                <AlertCircle className="w-3 h-3 mr-1" /> Pending
+              </span>
             )}
-
-            <div className="space-y-1">
-              <Label htmlFor={`worker-${timeSlot}`} className="uppercase text-xs">Operator_ID</Label>
-              <Input
-                id={`worker-${timeSlot}`}
-                placeholder="ENTER_NAME"
-                value={workerName}
-                onChange={(e) => setWorkerName(e.target.value)}
-                className="bg-black border-primary text-primary rounded-none focus:ring-0 focus:border-accent"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div 
-                className={cn(
-                  "border border-primary p-3 cursor-pointer hover:bg-primary/10 transition-colors flex items-center justify-between group",
-                  shoveled && "bg-primary/20"
-                )}
-                onClick={() => setShoveled(!shoveled)}
-              >
-                <span className="uppercase text-sm">&gt; SHOVEL</span>
-                <div className="w-4 h-4 border border-primary flex items-center justify-center">
-                  {shoveled && <div className="w-2 h-2 bg-primary" />}
-                </div>
-              </div>
-
-              <div 
-                className={cn(
-                  "border border-primary p-3 cursor-pointer hover:bg-primary/10 transition-colors flex items-center justify-between group",
-                  salted && "bg-primary/20"
-                )}
-                onClick={() => setSalted(!salted)}
-              >
-                <span className="uppercase text-sm">&gt; SALT</span>
-                <div className="w-4 h-4 border border-primary flex items-center justify-center">
-                  {salted && <div className="w-2 h-2 bg-primary" />}
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor={`notes-${timeSlot}`} className="uppercase text-xs">Log_Notes</Label>
-              <Textarea 
-                id={`notes-${timeSlot}`}
-                placeholder="..."
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                className="bg-black border-primary text-primary rounded-none focus:ring-0 focus:border-accent resize-none min-h-[60px]"
-                rows={2}
-              />
-            </div>
-
-            <Button 
-              onClick={handleSave} 
-              className="w-full bg-primary text-black hover:bg-accent hover:text-black rounded-none font-bold tracking-widest border-2 border-transparent hover:border-primary uppercase"
-              size="lg"
-            >
-              {existingEntry ? "UPDATE_RECORD" : "COMMIT_LOG"}
-            </Button>
           </div>
-        )}
-      </div>
-    </div>
+        </CardHeader>
+
+        <CardContent>
+          {isComplete && !isExpanded ? (
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Shoveled:</span>
+                <span className={shoveled ? "font-bold text-primary" : "text-muted-foreground"}>
+                  {shoveled ? "Yes" : "No"}
+                </span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Salted:</span>
+                <span className={salted ? "font-bold text-primary" : "text-muted-foreground"}>
+                  {salted ? "Yes" : "No"}
+                </span>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="w-full mt-2 text-xs uppercase tracking-wider"
+                onClick={() => setIsExpanded(true)}
+              >
+                Edit Entry
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-border/50">
+                  <div className="flex items-center gap-3">
+                    <div className={cn("p-2 rounded-md", shoveled ? "bg-primary text-white" : "bg-muted text-muted-foreground")}>
+                      <Snowflake className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <Label htmlFor={`shovel-${timeSlot}`} className="text-base font-medium cursor-pointer">Shoveling</Label>
+                      <p className="text-xs text-muted-foreground">Was snow cleared?</p>
+                    </div>
+                  </div>
+                  <Switch 
+                    id={`shovel-${timeSlot}`} 
+                    checked={shoveled}
+                    onCheckedChange={setShoveled}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-border/50">
+                  <div className="flex items-center gap-3">
+                    <div className={cn("p-2 rounded-md", salted ? "bg-primary text-white" : "bg-muted text-muted-foreground")}>
+                      <Droplets className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <Label htmlFor={`salt-${timeSlot}`} className="text-base font-medium cursor-pointer">Salting</Label>
+                      <p className="text-xs text-muted-foreground">Was salt applied?</p>
+                    </div>
+                  </div>
+                  <Switch 
+                    id={`salt-${timeSlot}`} 
+                    checked={salted}
+                    onCheckedChange={setSalted}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor={`notes-${timeSlot}`} className="text-sm text-muted-foreground">Notes (Optional)</Label>
+                  <Textarea 
+                    id={`notes-${timeSlot}`}
+                    placeholder="e.g. Only walkway needed attention..."
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="bg-white dark:bg-slate-950 resize-none"
+                    rows={2}
+                  />
+                </div>
+              </div>
+
+              <Button onClick={handleSave} className="w-full font-display tracking-wide uppercase" size="lg">
+                {existingEntry ? "Update Log" : "Submit Log"}
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }
