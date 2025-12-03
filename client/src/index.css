@@ -4,11 +4,6 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
 
@@ -37,85 +32,43 @@
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
 
-  --color-chart-1: hsl(var(--chart-1));
-  --color-chart-2: hsl(var(--chart-2));
-  --color-chart-3: hsl(var(--chart-3));
-  --color-chart-4: hsl(var(--chart-4));
-  --color-chart-5: hsl(var(--chart-5));
-
-  --font-sans: 'Inter', sans-serif;
-  --font-display: 'Chakra Petch', sans-serif;
+  --font-sans: 'VT323', monospace;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-display: 'Press Start 2P', monospace;
   
-  --radius: 0.5rem;
+  --radius: 0px; /* No rounded corners in BBS */
 }
 
 :root {
-  /* Industrial Frost Theme */
-  /* Slate Blue & Safety Orange */
+  /* Retro Amber/Green Terminal Theme */
   
-  --background: 210 20% 98%;
-  --foreground: 215 25% 27%;
+  --background: 0 0% 5%;
+  --foreground: 136 70% 60%; /* Matrix Green */
 
-  --card: 0 0% 100%;
-  --card-foreground: 215 25% 27%;
+  --card: 0 0% 8%;
+  --card-foreground: 136 70% 60%;
 
-  --popover: 0 0% 100%;
-  --popover-foreground: 215 25% 27%;
+  --popover: 0 0% 5%;
+  --popover-foreground: 136 70% 60%;
 
-  --primary: 215 40% 30%; /* Deep Slate Blue */
-  --primary-foreground: 210 40% 98%;
+  --primary: 136 70% 60%;
+  --primary-foreground: 0 0% 0%;
 
-  --secondary: 210 20% 90%; /* Light Grey/Blue */
-  --secondary-foreground: 215 40% 30%;
+  --secondary: 136 30% 20%;
+  --secondary-foreground: 136 70% 60%;
 
-  --muted: 210 20% 96%;
-  --muted-foreground: 215 20% 65%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 136 40% 40%;
 
-  --accent: 24 95% 53%; /* Safety Orange */
-  --accent-foreground: 0 0% 100%;
+  --accent: 35 90% 50%; /* Amber for alerts */
+  --accent-foreground: 0 0% 0%;
 
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive: 0 90% 40%;
+  --destructive-foreground: 0 0% 100%;
 
-  --border: 215 20% 90%;
-  --input: 215 20% 90%;
-  --ring: 215 40% 30%;
-
-  --chart-1: 215 40% 30%;
-  --chart-2: 24 95% 53%;
-  --chart-3: 210 20% 50%;
-  --chart-4: 43 96% 64%;
-  --chart-5: 24 80% 60%;
-}
-
-.dark {
-  --background: 215 25% 15%;
-  --foreground: 210 20% 98%;
-
-  --card: 215 25% 18%;
-  --card-foreground: 210 20% 98%;
-
-  --popover: 215 25% 18%;
-  --popover-foreground: 210 20% 98%;
-
-  --primary: 215 40% 50%;
-  --primary-foreground: 210 40% 98%;
-
-  --secondary: 215 25% 25%;
-  --secondary-foreground: 210 20% 98%;
-
-  --muted: 215 25% 25%;
-  --muted-foreground: 215 20% 70%;
-
-  --accent: 24 95% 53%;
-  --accent-foreground: 210 40% 98%;
-
-  --destructive: 0 62% 30%;
-  --destructive-foreground: 210 40% 98%;
-
-  --border: 215 25% 25%;
-  --input: 215 25% 25%;
-  --ring: 215 40% 50%;
+  --border: 136 40% 30%;
+  --input: 0 0% 10%;
+  --ring: 136 70% 60%;
 }
 
 @layer base {
@@ -123,12 +76,82 @@
     @apply border-border;
   }
   body {
-    @apply font-sans antialiased bg-background text-foreground;
-    background-image: 
-      radial-gradient(circle at 50% 0%, hsl(var(--secondary) / 0.5) 0%, transparent 70%),
-      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+    @apply font-sans antialiased bg-background text-foreground text-xl;
+    overflow-x: hidden;
   }
+  
+  /* CRT Scanline Effect */
+  body::before {
+    content: " ";
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(18, 16, 16, 0) 50%,
+      rgba(0, 0, 0, 0.25) 50%
+    );
+    background-size: 100% 4px;
+    z-index: 9999;
+    pointer-events: none;
+  }
+  
+  /* Subtle Flicker */
+  @keyframes flicker {
+    0% { opacity: 0.97; }
+    5% { opacity: 0.95; }
+    10% { opacity: 0.9; }
+    15% { opacity: 0.95; }
+    20% { opacity: 0.99; }
+    50% { opacity: 0.95; }
+    80% { opacity: 0.93; }
+    100% { opacity: 0.97; }
+  }
+
+  #root {
+    animation: flicker 0.15s infinite;
+    min-height: 100vh;
+    position: relative;
+  }
+
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight;
+    @apply font-display uppercase tracking-widest;
+    text-shadow: 0 0 5px hsl(var(--primary));
+  }
+  
+  input, textarea {
+    @apply font-mono uppercase;
+    border-radius: 0 !important;
+  }
+
+  /* Custom Scrollbar for Terminal feel */
+  ::-webkit-scrollbar {
+    width: 12px;
+    background: #000;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--primary));
+    border: 2px solid #000;
+  }
+}
+
+@layer utilities {
+  .text-glow {
+    text-shadow: 0 0 5px currentColor;
+  }
+  .border-double-retro {
+    border-style: double;
+    border-width: 4px;
+  }
+  .blink {
+    animation: blink-animation 1s steps(2, start) infinite;
+  }
+  @keyframes blink-animation {
+    to {
+      visibility: hidden;
+    }
   }
 }
