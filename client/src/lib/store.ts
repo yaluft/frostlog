@@ -9,6 +9,9 @@ export interface LogEntry {
   notes?: string;
   completed: boolean;
   timestamp?: number; // When it was actually logged
+  beforeImage?: string;
+  afterImage?: string;
+  volunteer?: string;
 }
 
 const STORAGE_KEY = "frostlog_entries";
@@ -30,14 +33,40 @@ export const useLogStore = () => {
       timestamp: Date.now(),
     };
     
-    const updated = [newEntry, ...entries];
+    // Update if exists, else add
+    const existingIndex = entries.findIndex(e => e.date === entry.date && e.timeSlot === entry.timeSlot);
+    let updated;
+    
+    if (existingIndex >= 0) {
+      updated = [...entries];
+      updated[existingIndex] = { ...updated[existingIndex], ...newEntry, id: updated[existingIndex].id }; // Keep original ID if updating
+    } else {
+      updated = [newEntry, ...entries];
+    }
+
     setEntries(updated);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  };
+
+  const volunteerForSlot = (date: string, slot: string, name: string) => {
+    const existingEntry = getEntryForSlot(date, slot);
+    if (existingEntry) {
+      addEntry({ ...existingEntry, volunteer: name });
+    } else {
+      addEntry({
+        date,
+        timeSlot: slot as any,
+        shoveled: false,
+        salted: false,
+        completed: false,
+        volunteer: name
+      });
+    }
   };
 
   const getEntryForSlot = (date: string, slot: string) => {
     return entries.find(e => e.date === date && e.timeSlot === slot);
   };
 
-  return { entries, addEntry, getEntryForSlot };
+  return { entries, addEntry, getEntryForSlot, volunteerForSlot };
 };
