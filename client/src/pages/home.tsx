@@ -8,9 +8,10 @@ import { CloudSnow, Wind, MapPin, History, CalendarDays, ChevronRight, Check } f
 import logoImage from "@assets/generated_images/minimalist_snow_shovel_and_salt_shaker_icon_in_slate_blue_and_orange.png";
 import { HourlyForecast } from "@/components/hourly-forecast";
 import { TeamAlerts } from "@/components/team-alerts";
+import { VolunteerDrawer } from "@/components/volunteer-drawer";
 
 export default function Home() {
-  const { entries, addEntry, getEntryForSlot, volunteerForSlot } = useLogStore();
+  const { entries, addEntry, getEntryForSlot } = useLogStore();
   const [currentDate] = useState(new Date());
   const formattedDate = format(currentDate, "yyyy-MM-dd");
   const displayDate = format(currentDate, "EEEE, MMMM do");
@@ -118,7 +119,8 @@ export default function Home() {
                {/* Legend */}
                <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <span className="flex items-center"><span className="w-2 h-2 rounded-full bg-green-500 mr-1"></span> Done</span>
-                  <span className="flex items-center"><span className="w-2 h-2 rounded-full bg-orange-400 mr-1"></span> Pending</span>
+                  <span className="flex items-center"><span className="w-2 h-2 rounded-full bg-blue-500 mr-1"></span> Assigned</span>
+                  <span className="flex items-center"><span className="w-2 h-2 rounded-full bg-orange-400 mr-1"></span> Open</span>
                </div>
             </div>
           </div>
@@ -132,7 +134,6 @@ export default function Home() {
                     date={formattedDate}
                     existingEntry={getEntryForSlot(formattedDate, slot)}
                     onSave={addEntry}
-                    onVolunteer={(name) => volunteerForSlot(formattedDate, slot, name)}
                   />
                 </div>
               ))}
@@ -150,7 +151,7 @@ export default function Home() {
         </section>
 
         {/* Recent History Table */}
-        <section className="mt-8">
+        <section className="mt-8 mb-20">
           <div className="flex items-center gap-2 mb-4 text-muted-foreground">
             <History className="w-5 h-5" />
             <h3 className="font-display font-semibold">Activity Log</h3>
@@ -169,12 +170,19 @@ export default function Home() {
                       <div>
                         <div className="font-medium text-foreground flex items-center gap-2">
                           {format(new Date(entry.date), "MMM d")} • {entry.timeSlot}
-                          {entry.volunteer && <span className="text-xs bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full text-muted-foreground border">👤 {entry.volunteer}</span>}
+                          {entry.volunteerName && <span className={
+                            "text-xs px-2 py-0.5 rounded-full border " + 
+                            (entry.volunteerStatus === 'assigned' 
+                              ? "bg-blue-50 text-blue-700 border-blue-100" 
+                              : "bg-orange-50 text-orange-700 border-orange-100")
+                          }>
+                             {entry.volunteerStatus === 'assigned' ? '👤' : '⏳'} {entry.volunteerName}
+                          </span>}
                         </div>
                         <div className="text-sm text-muted-foreground mt-1 flex gap-3">
                           {entry.shoveled && <span className="flex items-center text-primary"><Check className="w-3 h-3 mr-1" /> Shoveled</span>}
                           {entry.salted && <span className="flex items-center text-primary"><Check className="w-3 h-3 mr-1" /> Salted</span>}
-                          {!entry.shoveled && !entry.salted && <span className="italic">No action taken</span>}
+                          {!entry.shoveled && !entry.salted && !entry.volunteerName && <span className="italic">No action taken</span>}
                         </div>
                         {entry.notes && <p className="text-xs text-muted-foreground mt-2 pl-2 border-l-2 border-border">"{entry.notes}"</p>}
                       </div>
@@ -183,8 +191,8 @@ export default function Home() {
                           {entry.timestamp ? format(entry.timestamp, "HH:mm") : ""}
                         </div>
                         <div className="flex gap-1 mt-2 justify-end">
-                           {entry.beforeImage && <div className="w-6 h-6 bg-slate-200 rounded border border-white shadow-sm" title="Before Photo"></div>}
-                           {entry.afterImage && <div className="w-6 h-6 bg-primary/20 rounded border border-white shadow-sm" title="After Photo"></div>}
+                           {entry.beforeImage && <div className="w-6 h-6 bg-slate-200 rounded border border-white shadow-sm overflow-hidden"><img src={entry.beforeImage} className="w-full h-full object-cover" /></div>}
+                           {entry.afterImage && <div className="w-6 h-6 bg-primary/20 rounded border border-white shadow-sm overflow-hidden"><img src={entry.afterImage} className="w-full h-full object-cover" /></div>}
                         </div>
                       </div>
                     </div>
@@ -195,6 +203,8 @@ export default function Home() {
           </div>
         </section>
       </main>
+      
+      <VolunteerDrawer />
     </div>
   );
 }

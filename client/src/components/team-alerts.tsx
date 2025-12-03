@@ -1,4 +1,4 @@
-import { AlertTriangle, Bell, X } from "lucide-react";
+import { AlertTriangle, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";

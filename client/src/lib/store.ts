@@ -11,7 +11,15 @@ export interface LogEntry {
   timestamp?: number; // When it was actually logged
   beforeImage?: string;
   afterImage?: string;
-  volunteer?: string;
+  
+  // Volunteer fields
+  volunteerStatus: 'none' | 'pending' | 'assigned';
+  volunteerName?: string;
+  
+  // Time tracking
+  imageTimestamp?: number; // Time extracted from photo metadata
+  submissionTimestamp?: number; // Time when submit button was clicked
+  isMetadataTime?: boolean; // True if the user chose to use the image timestamp
 }
 
 const STORAGE_KEY = "frostlog_entries";
@@ -39,7 +47,14 @@ export const useLogStore = () => {
     
     if (existingIndex >= 0) {
       updated = [...entries];
-      updated[existingIndex] = { ...updated[existingIndex], ...newEntry, id: updated[existingIndex].id }; // Keep original ID if updating
+      // Preserve ID and existing volunteer status if not explicitly overwritten
+      updated[existingIndex] = { 
+        ...updated[existingIndex], 
+        ...newEntry, 
+        id: updated[existingIndex].id,
+        volunteerStatus: entry.volunteerStatus || updated[existingIndex].volunteerStatus,
+        volunteerName: entry.volunteerName || updated[existingIndex].volunteerName
+      }; 
     } else {
       updated = [newEntry, ...entries];
     }
@@ -48,10 +63,14 @@ export const useLogStore = () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
   };
 
-  const volunteerForSlot = (date: string, slot: string, name: string) => {
+  const requestVolunteer = (date: string, slot: string, name: string) => {
     const existingEntry = getEntryForSlot(date, slot);
     if (existingEntry) {
-      addEntry({ ...existingEntry, volunteer: name });
+      addEntry({ 
+        ...existingEntry, 
+        volunteerName: name, 
+        volunteerStatus: 'pending' 
+      });
     } else {
       addEntry({
         date,
@@ -59,7 +78,18 @@ export const useLogStore = () => {
         shoveled: false,
         salted: false,
         completed: false,
-        volunteer: name
+        volunteerName: name,
+        volunteerStatus: 'pending'
+      });
+    }
+  };
+
+  const acceptVolunteer = (date: string, slot: string) => {
+    const existingEntry = getEntryForSlot(date, slot);
+    if (existingEntry && existingEntry.volunteerStatus === 'pending') {
+      addEntry({ 
+        ...existingEntry, 
+        volunteerStatus: 'assigned' 
       });
     }
   };
@@ -68,5 +98,5 @@ export const useLogStore = () => {
     return entries.find(e => e.date === date && e.timeSlot === slot);
   };
 
-  return { entries, addEntry, getEntryForSlot, volunteerForSlot };
+  return { entries, addEntry, getEntryForSlot, requestVolunteer, acceptVolunteer };
 };
